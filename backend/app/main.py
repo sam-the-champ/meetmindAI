@@ -19,7 +19,13 @@ from app.core.websocket_manager import manager
 logger = structlog.get_logger()
 
 
-@asynccontextmanager
+async def start_redis_relay():
+    try:
+        await manager.start_redis_subscriber()
+    except Exception as exc:
+        logger.warning("Redis pub/sub relay unavailable", error=str(exc))
+
+
 async def lifespan(app: FastAPI):
     """Application startup and shutdown."""
     logger.info("MeetMind starting up", env=settings.APP_ENV)
@@ -28,7 +34,7 @@ async def lifespan(app: FastAPI):
     await create_tables()
 
     # Start Redis pub/sub relay for WebSocket broadcasting
-    relay_task = asyncio.create_task(manager.start_redis_subscriber())
+    relay_task = asyncio.create_task(start_redis_relay())
 
     logger.info("MeetMind ready")
     yield

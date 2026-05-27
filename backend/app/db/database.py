@@ -42,8 +42,9 @@ async def get_db() -> AsyncSession:
 async def create_tables():
     """Create all tables and enable pgvector extension."""
     async with engine.begin() as conn:
-        await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
-        await conn.execute(text("CREATE EXTENSION IF NOT EXISTS pg_trgm"))
+        if settings.DATABASE_URL.lower().startswith("postgres"):
+            await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+            await conn.execute(text("CREATE EXTENSION IF NOT EXISTS pg_trgm"))
         from app.db import models  # noqa - import all models
         await conn.run_sync(Base.metadata.create_all)
     logger.info("Database tables created successfully")

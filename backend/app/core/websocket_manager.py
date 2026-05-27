@@ -96,7 +96,12 @@ class ConnectionManager:
 
     async def start_redis_subscriber(self):
         """Listen to Redis pub/sub and relay to WebSocket clients."""
-        r = await get_redis()
+        try:
+            r = await get_redis()
+        except Exception as exc:
+            logger.warning("Unable to connect to Redis pub/sub", error=str(exc))
+            return
+
         pubsub = r.pubsub()
         await pubsub.psubscribe("meeting:live:*", "org:events:*")
 
