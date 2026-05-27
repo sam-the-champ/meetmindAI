@@ -1,0 +1,159 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-primary: #07071a;
+    --bg-secondary: #0d0d24;
+    --bg-tertiary: #12122e;
+    --bg-elevated: #181836;
+    --border-subtle: rgba(139, 92, 246, 0.12);
+    --border-default: rgba(139, 92, 246, 0.2);
+    --border-strong: rgba(139, 92, 246, 0.4);
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-violet: #8b5cf6;
+    --accent-violet-dim: rgba(139, 92, 246, 0.15);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(139, 92, 246, 0.3) transparent;
+  }
+
+  *::-webkit-scrollbar { width: 4px; height: 4px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb {
+    background: rgba(139, 92, 246, 0.3);
+    border-radius: 4px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: rgba(139, 92, 246, 0.5);
+  }
+
+  html { font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11'; }
+
+  ::selection {
+    background: rgba(139, 92, 246, 0.35);
+    color: #f1f5f9;
+  }
+}
+
+@layer components {
+  /* Card surfaces */
+  .card {
+    @apply bg-surface-2 border border-[var(--border-subtle)] rounded-2xl;
+  }
+
+  .card-hover {
+    @apply card transition-all duration-200 hover:border-[var(--border-default)] hover:shadow-card-hover;
+  }
+
+  /* Input */
+  .input-base {
+    @apply w-full bg-surface-3 border border-[var(--border-subtle)] rounded-xl px-4 py-2.5
+           text-slate-100 placeholder-slate-500 text-sm outline-none
+           focus:border-[var(--accent-violet)] focus:ring-1 focus:ring-[var(--accent-violet)]
+           transition-colors duration-150;
+  }
+
+  /* Button variants */
+  .btn-primary {
+    @apply inline-flex items-center gap-2 bg-midnight-600 hover:bg-midnight-500
+           text-white font-medium text-sm px-4 py-2 rounded-xl
+           transition-all duration-150 active:scale-[0.98]
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 bg-surface-3 hover:bg-surface-4
+           border border-[var(--border-subtle)] hover:border-[var(--border-default)]
+           text-slate-200 font-medium text-sm px-4 py-2 rounded-xl
+           transition-all duration-150 active:scale-[0.98];
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 text-slate-400 hover:text-slate-100
+           hover:bg-surface-3 font-medium text-sm px-3 py-2 rounded-xl
+           transition-all duration-150;
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  /* Glow text */
+  .text-glow {
+    text-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+  }
+
+  /* Shimmer skeleton */
+  .skeleton {
+    @apply bg-surface-3 rounded animate-shimmer;
+    background: linear-gradient(
+      90deg,
+      rgba(255,255,255,0.03) 25%,
+      rgba(255,255,255,0.07) 50%,
+      rgba(255,255,255,0.03) 75%
+    );
+    background-size: 200% 100%;
+  }
+
+  /* Live indicator */
+  .live-dot {
+    @apply w-2 h-2 rounded-full bg-neon-rose animate-recording-pulse;
+  }
+
+  /* Mesh background */
+  .mesh-bg {
+    background-image: var(--tw-gradient-radial),
+      radial-gradient(at 27% 37%, hsla(215,98%,61%,0.08) 0px, transparent 50%),
+      radial-gradient(at 97% 21%, hsla(275,91%,65%,0.08) 0px, transparent 50%);
+  }
+
+  /* Score ring */
+  .score-ring {
+    @apply flex items-center justify-center rounded-full font-bold;
+  }
+
+  /* Transcript speaker colors */
+  .speaker-1 { @apply text-violet-400; }
+  .speaker-2 { @apply text-cyan-400; }
+  .speaker-3 { @apply text-emerald-400; }
+  .speaker-4 { @apply text-amber-400; }
+  .speaker-5 { @apply text-rose-400; }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+}
+
+/* Markdown styles in AI chat */
+.markdown-body h1, .markdown-body h2, .markdown-body h3 {
+  @apply font-semibold text-slate-100 mt-4 mb-2;
+}
+.markdown-body h1 { @apply text-xl; }
+.markdown-body h2 { @apply text-lg; }
+.markdown-body h3 { @apply text-base; }
+.markdown-body p { @apply text-slate-300 mb-3 leading-relaxed; }
+.markdown-body ul, .markdown-body ol { @apply text-slate-300 mb-3 ml-4; }
+.markdown-body li { @apply mb-1; }
+.markdown-body ul li { @apply list-disc; }
+.markdown-body ol li { @apply list-decimal; }
+.markdown-body code {
+  @apply bg-surface-3 text-violet-300 px-1.5 py-0.5 rounded text-sm font-mono;
+}
+.markdown-body pre {
+  @apply bg-surface-3 rounded-xl p-4 mb-3 overflow-x-auto;
+}
+.markdown-body pre code { @apply bg-transparent px-0 py-0; }
+.markdown-body blockquote {
+  @apply border-l-2 border-violet-500 pl-4 text-slate-400 italic mb-3;
+}
+.markdown-body strong { @apply text-slate-200 font-semibold; }
+.markdown-body hr { @apply border-[var(--border-subtle)] my-4; }
