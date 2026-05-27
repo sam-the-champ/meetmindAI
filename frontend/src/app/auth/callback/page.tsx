@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Loader2, Mic } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/store';
@@ -9,12 +9,12 @@ import toast from 'react-hot-toast';
 
 export default function AuthCallbackPage() {
   const router = useRouter();
-  const params = useSearchParams();
   const { setUser, setOrg } = useAuthStore();
 
   useEffect(() => {
-    const accessToken = params.get('access_token');
-    const refreshToken = params.get('refresh_token');
+    const searchParams = new URLSearchParams(window.location.search);
+    const accessToken = searchParams.get('access_token');
+    const refreshToken = searchParams.get('refresh_token');
 
     if (!accessToken || !refreshToken) {
       toast.error('Authentication failed');

@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from authlib.integrations.starlette_client import OAuth
@@ -237,9 +238,9 @@ async def google_oauth_callback(request: Request, db: AsyncSession = Depends(get
 
         # Redirect to frontend with tokens
         frontend_url = settings.ALLOWED_ORIGINS.split(",")[0]
-        return {
-            "redirect": f"{frontend_url}/auth/callback?access_token={tokens.access_token}&refresh_token={tokens.refresh_token}"
-        }
+        return RedirectResponse(
+            url=f"{frontend_url}/auth/callback?access_token={tokens.access_token}&refresh_token={tokens.refresh_token}"
+        )
 
     except Exception as e:
         logger.error("Google OAuth error", error=str(e))

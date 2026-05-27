@@ -6,6 +6,7 @@ RUN apt-get update && apt-get install -y \
     chromium \
     chromium-driver \
     libpq-dev \
+    portaudio19-dev \
     gcc \
     g++ \
     curl \

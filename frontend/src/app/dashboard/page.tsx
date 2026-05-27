@@ -257,13 +257,22 @@ export default function DashboardPage() {
   );
 }
 
-function StatCard({ icon: Icon, label, value, sub, color }: any) {
+type StatColor = 'violet' | 'cyan' | 'green' | 'amber';
+
+function StatCard({ icon: Icon, label, value, sub, color }: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: number | string;
+  sub: string;
+  color: StatColor;
+}) {
   const colors = {
     violet: 'bg-violet-900/20 text-violet-400',
     cyan: 'bg-cyan-900/20 text-cyan-400',
     green: 'bg-emerald-900/20 text-emerald-400',
     amber: 'bg-amber-900/20 text-amber-400',
-  };
+  } as const;
+
   return (
     <div className="card p-5 hover:border-[var(--border-default)] transition-colors">
       <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center mb-3', colors[color])}>

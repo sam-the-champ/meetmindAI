@@ -1,25 +1,12 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
-import localFont from 'next/font/local';
 import { Toaster } from 'react-hot-toast';
 import './globals.css';
 
-const geistSans = localFont({
-  src: [
-    { path: '../../public/fonts/GeistVF.woff', weight: '100 900' },
-  ],
-  variable: '--font-geist-sans',
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-sans',
   display: 'swap',
-  fallback: ['system-ui', 'sans-serif'],
-});
-
-const geistMono = localFont({
-  src: [
-    { path: '../../public/fonts/GeistMonoVF.woff', weight: '100 900' },
-  ],
-  variable: '--font-geist-mono',
-  display: 'swap',
-  fallback: ['monospace'],
 });
 
 export const metadata: Metadata = {
@@ -31,7 +18,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} font-sans bg-surface-0 text-slate-100 antialiased`}>
+      <body className={`${inter.variable} font-sans bg-surface-0 text-slate-100 antialiased`}>
         {children}
         <Toaster
           position="bottom-right"

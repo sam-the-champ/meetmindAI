@@ -114,7 +114,7 @@ interface MeetingsState {
   meetings: Meeting[];
   currentMeeting: Meeting | null;
   isLoading: boolean;
-  total: int;
+  total: number;
   page: number;
   setMeetings: (meetings: Meeting[], total?: number) => void;
   setCurrentMeeting: (m: Meeting | null) => void;

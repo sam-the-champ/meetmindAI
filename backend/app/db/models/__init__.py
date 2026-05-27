@@ -346,7 +346,7 @@ class KnowledgeChunk(Base):
     meeting_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("meetings.id", ondelete="CASCADE"))
     source_type: Mapped[str] = mapped_column(String(50))  # "transcript", "summary", "action_item", "decision"
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    metadata: Mapped[dict] = mapped_column(JSONB, default=dict)
+    chunk_metadata: Mapped[dict] = mapped_column("metadata", JSONB, default=dict)
     embedding: Mapped[Optional[List[float]]] = mapped_column(Vector(3072))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
