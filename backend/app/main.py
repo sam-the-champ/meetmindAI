@@ -54,13 +54,16 @@ app = FastAPI(
 
 # ─── Middleware ────────────────────────────────────────────────────────────────
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+cors_options = {
+    "allow_origins": settings.cors_origins,
+    "allow_credentials": True,
+    "allow_methods": ["*"],
+    "allow_headers": ["*"],
+}
+if settings.APP_ENV == "development" or settings.DEBUG:
+    cors_options["allow_origin_regex"] = r".*"
+
+app.add_middleware(CORSMiddleware, **cors_options)
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(SessionMiddleware, secret_key=settings.SECRET_KEY)
 

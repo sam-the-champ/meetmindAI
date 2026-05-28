@@ -237,7 +237,7 @@ async def google_oauth_callback(request: Request, db: AsyncSession = Depends(get
         tokens = await _create_tokens(user, db)
 
         # Redirect to frontend with tokens
-        frontend_url = settings.ALLOWED_ORIGINS.split(",")[0]
+        frontend_url = settings.ALLOWED_ORIGINS[0]
         return RedirectResponse(
             url=f"{frontend_url}/auth/callback?access_token={tokens.access_token}&refresh_token={tokens.refresh_token}"
         )

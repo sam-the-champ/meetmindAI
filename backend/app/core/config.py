@@ -8,13 +8,17 @@ class Settings(BaseSettings):
     APP_NAME: str = "MeetMind"
     APP_ENV: str = "development"
     SECRET_KEY: str
-    ALLOWED_ORIGINS: str = "http://localhost:3000"
+    ALLOWED_ORIGINS: list[str] = [
+        "https://automatic-halibut-v9545xqwxp73xqg7-3000.app.github.dev",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ]
     DEBUG: bool = False
     API_V1_STR: str = "/api/v1"
 
     @property
     def cors_origins(self) -> List[str]:
-        return [o.strip() for o in self.ALLOWED_ORIGINS.split(",")]
+       return self.ALLOWED_ORIGINS
 
     # ─── Database ─────────────────────────────────────────────────────────────
     DATABASE_URL: str

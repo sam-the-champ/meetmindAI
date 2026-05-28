@@ -11,7 +11,7 @@ from sqlalchemy import (
     JSON, Enum, BigInteger, UniqueConstraint, Index
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.dialects.postgresql import UUID, JSONB, ARRAY
+from sqlalchemy.dialects.postgresql import UUID, JSON, ARRAY
 from sqlalchemy.sql import func
 from pgvector.sqlalchemy import Vector
 import enum
@@ -90,7 +90,7 @@ class Organization(Base):
     slug: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
     domain: Mapped[Optional[str]] = mapped_column(String(255))
     logo_url: Mapped[Optional[str]] = mapped_column(Text)
-    settings: Mapped[dict] = mapped_column(JSONB, default=dict)
+    settings: Mapped[dict] = mapped_column(JSON, default=dict)
     subscription_tier: Mapped[SubscriptionTier] = mapped_column(
         Enum(SubscriptionTier), default=SubscriptionTier.FREE
     )
@@ -113,43 +113,7 @@ class Organization(Base):
     automations: Mapped[List["AutomationRule"]] = relationship("AutomationRule", back_populates="organization")
 
 
-class User(Base):
-    __tablename__ = "users"
-
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
-    full_name: Mapped[Optional[str]] = mapped_column(String(255))
-    avatar_url: Mapped[Optional[str]] = mapped_column(Text)
-    google_id: Mapped[Optional[str]] = mapped_column(String(255), unique=True)
-    hashed_password: Mapped[Optional[str]] = mapped_column(String(255))
-    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    is_verified: Mapped[bool] = mapped_column(Boolean, default=False)
-    is_superuser: Mapped[bool] = mapped_column(Boolean, default=False)
-
-    # Preferences
-    timezone: Mapped[str] = mapped_column(String(50), default="UTC")
-    language: Mapped[str] = mapped_column(String(10), default="en")
-    notification_settings: Mapped[dict] = mapped_column(JSONB, default=dict)
-    preferences: Mapped[dict] = mapped_column(JSONB, default=dict)
-
-    # OAuth tokens (encrypted in production)
-    google_access_token: Mapped[Optional[str]] = mapped_column(Text)
-    google_refresh_token: Mapped[Optional[str]] = mapped_column(Text)
-    google_token_expiry: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
-
-    last_login_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
-
-    # Relationships
-    org_memberships: Mapped[List["OrganizationMember"]] = relationship("OrganizationMember", back_populates="user")
-    refresh_tokens: Mapped[List["RefreshToken"]] = relationship("RefreshToken", back_populates="user")
-    bot_schedules: Mapped[List["BotSchedule"]] = relationship("BotSchedule", back_populates="owner")
-
-    __table_args__ = (
-        Index("ix_users_email", "email"),
-        Index("ix_users_google_id", "google_id"),
-    )
+    
 
 
 class OrganizationMember(Base):
@@ -166,6 +130,49 @@ class OrganizationMember(Base):
     user: Mapped["User"] = relationship("User", back_populates="org_memberships", foreign_keys=[user_id])
 
     __table_args__ = (UniqueConstraint("organization_id", "user_id"),)
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    full_name: Mapped[Optional[str]] = mapped_column(String(255))
+    avatar_url: Mapped[Optional[str]] = mapped_column(Text)
+    google_id: Mapped[Optional[str]] = mapped_column(String(255), unique=True)
+    hashed_password: Mapped[Optional[str]] = mapped_column(String(255))
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    is_verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_superuser: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    # Preferences
+    timezone: Mapped[str] = mapped_column(String(50), default="UTC")
+    language: Mapped[str] = mapped_column(String(10), default="en")
+    notification_settings: Mapped[dict] = mapped_column(JSON, default=dict)
+    preferences: Mapped[dict] = mapped_column(JSON, default=dict)
+
+    # OAuth tokens (encrypted in production)
+    google_access_token: Mapped[Optional[str]] = mapped_column(Text)
+    google_refresh_token: Mapped[Optional[str]] = mapped_column(Text)
+    google_token_expiry: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+    last_login_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    # Relationships
+    org_memberships: Mapped[List["OrganizationMember"]] = relationship(
+        "OrganizationMember",
+        back_populates="user",
+        primaryjoin="User.id == OrganizationMember.user_id",
+    )
+    refresh_tokens: Mapped[List["RefreshToken"]] = relationship("RefreshToken", back_populates="user")
+    bot_schedules: Mapped[List["BotSchedule"]] = relationship("BotSchedule", back_populates="owner")
+
+    __table_args__ = (
+        Index("ix_users_email", "email"),
+        Index("ix_users_google_id", "google_id"),
+    )
 
 
 class Workspace(Base):
@@ -235,16 +242,16 @@ class Meeting(Base):
     # AI outputs
     summary: Mapped[Optional[str]] = mapped_column(Text)
     short_summary: Mapped[Optional[str]] = mapped_column(Text)
-    key_topics: Mapped[Optional[list]] = mapped_column(JSONB)
-    action_items: Mapped[Optional[list]] = mapped_column(JSONB)
-    decisions: Mapped[Optional[list]] = mapped_column(JSONB)
-    blockers: Mapped[Optional[list]] = mapped_column(JSONB)
-    deadlines: Mapped[Optional[list]] = mapped_column(JSONB)
+    key_topics: Mapped[Optional[list]] = mapped_column(JSON)
+    action_items: Mapped[Optional[list]] = mapped_column(JSON)
+    decisions: Mapped[Optional[list]] = mapped_column(JSON)
+    blockers: Mapped[Optional[list]] = mapped_column(JSON)
+    deadlines: Mapped[Optional[list]] = mapped_column(JSON)
     sentiment_score: Mapped[Optional[float]] = mapped_column(Float)
     engagement_score: Mapped[Optional[float]] = mapped_column(Float)
     effectiveness_score: Mapped[Optional[float]] = mapped_column(Float)
-    speaker_stats: Mapped[Optional[dict]] = mapped_column(JSONB)
-    ai_metadata: Mapped[Optional[dict]] = mapped_column(JSONB)
+    speaker_stats: Mapped[Optional[dict]] = mapped_column(JSON)
+    ai_metadata: Mapped[Optional[dict]] = mapped_column(JSON)
 
     # Settings
     is_private: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -346,7 +353,7 @@ class KnowledgeChunk(Base):
     meeting_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("meetings.id", ondelete="CASCADE"))
     source_type: Mapped[str] = mapped_column(String(50))  # "transcript", "summary", "action_item", "decision"
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    chunk_metadata: Mapped[dict] = mapped_column("metadata", JSONB, default=dict)
+    chunk_metadata: Mapped[dict] = mapped_column("metadata", JSON, default=dict)
     embedding: Mapped[Optional[List[float]]] = mapped_column(Vector(3072))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -398,8 +405,8 @@ class AutomationRule(Base):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(Text)
     trigger: Mapped[str] = mapped_column(String(100))  # "meeting_ended", "action_item_detected", etc.
-    conditions: Mapped[dict] = mapped_column(JSONB, default=dict)
-    actions: Mapped[list] = mapped_column(JSONB, default=list)
+    conditions: Mapped[dict] = mapped_column(JSON, default=dict)
+    actions: Mapped[list] = mapped_column(JSON, default=list)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -414,7 +421,7 @@ class AutomationLog(Base):
     automation_rule_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("automation_rules.id"))
     action_type: Mapped[str] = mapped_column(String(100))  # "slack_notify", "jira_create", "email_summary"
     status: Mapped[AutomationStatus] = mapped_column(Enum(AutomationStatus))
-    result: Mapped[Optional[dict]] = mapped_column(JSONB)
+    result: Mapped[Optional[dict]] = mapped_column(JSON)
     error_message: Mapped[Optional[str]] = mapped_column(Text)
     executed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -446,7 +453,7 @@ class ChatMessage(Base):
     meeting_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("meetings.id"))
     role: Mapped[str] = mapped_column(String(20))  # "user", "assistant"
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    sources: Mapped[Optional[list]] = mapped_column(JSONB)  # Referenced meeting segments
+    sources: Mapped[Optional[list]] = mapped_column(JSON)  # Referenced meeting segments
     tokens_used: Mapped[Optional[int]] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -494,7 +501,7 @@ class MeetingAnalytics(Base):
     avg_effectiveness_score: Mapped[float] = mapped_column(Float, default=0.0)
     total_action_items: Mapped[int] = mapped_column(Integer, default=0)
     total_decisions: Mapped[int] = mapped_column(Integer, default=0)
-    meeting_type_breakdown: Mapped[dict] = mapped_column(JSONB, default=dict)
-    top_topics: Mapped[list] = mapped_column(JSONB, default=list)
+    meeting_type_breakdown: Mapped[dict] = mapped_column(JSON, default=dict)
+    top_topics: Mapped[list] = mapped_column(JSON, default=list)
 
     computed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
